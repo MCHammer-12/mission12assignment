@@ -44,6 +44,26 @@ app.MapGet("/api/books", () =>
     return Results.Ok(books);
 });
 
+app.MapGet("/api/categories", () =>
+{
+    var dbPath = Path.Combine(AppContext.BaseDirectory, "Bookstore.sqlite");
+    var categories = new List<string>();
+
+    using var connection = new SqliteConnection($"Data Source={dbPath}");
+    connection.Open();
+
+    var command = connection.CreateCommand();
+    command.CommandText = "SELECT DISTINCT Category FROM Books ORDER BY Category";
+
+    using var reader = command.ExecuteReader();
+    while (reader.Read())
+    {
+        categories.Add(reader.GetString(0));
+    }
+
+    return Results.Ok(categories);
+});
+
 app.Run();
 
 record Book(
