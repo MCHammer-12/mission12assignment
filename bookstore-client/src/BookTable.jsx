@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initialPage, initialCategory }) {
+function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initialPage, initialCategory, onNavigationChange }) {
   const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [currentPage, setCurrentPage] = useState(initialPage || 1);
@@ -32,16 +32,24 @@ function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initia
   function handlePageSizeChange(e) {
     setPageSize(Number(e.target.value));
     setCurrentPage(1);
+    onNavigationChange(1, selectedCategory);
   }
 
   function handleSortToggle() {
     setSortOrder(prev => (prev === 'asc' ? 'desc' : 'asc'));
     setCurrentPage(1);
+    onNavigationChange(1, selectedCategory);
   }
 
   function handleCategoryChange(category) {
     setSelectedCategory(category);
     setCurrentPage(1);
+    onNavigationChange(1, category);
+  }
+
+  function handlePageChange(page) {
+    setCurrentPage(page);
+    onNavigationChange(page, selectedCategory);
   }
 
   return (
@@ -77,7 +85,7 @@ function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initia
                   <span className="badge bg-success ms-2">{cartItemCount} items</span>
                 </h6>
                 <p className="card-text mb-1">Total: <strong>${cartTotal.toFixed(2)}</strong></p>
-                <button className="btn btn-success btn-sm" onClick={() => goToCart(currentPage, selectedCategory)}>
+                <button className="btn btn-success btn-sm" onClick={goToCart}>
                   View Cart
                 </button>
               </div>
@@ -152,7 +160,7 @@ function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initia
       <div className="d-flex align-items-center gap-2">
         <button
           className="btn btn-secondary btn-sm"
-          onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+          onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
           disabled={currentPage === 1}
         >
           Previous
@@ -161,14 +169,14 @@ function BookTable({ addToCart, cart, cartTotal, cartItemCount, goToCart, initia
           <button
             key={page}
             className={`btn btn-sm ${page === currentPage ? 'btn-primary' : 'btn-outline-secondary'}`}
-            onClick={() => setCurrentPage(page)}
+            onClick={() => handlePageChange(page)}
           >
             {page}
           </button>
         ))}
         <button
           className="btn btn-secondary btn-sm"
-          onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+          onClick={() => handlePageChange(Math.min(totalPages, currentPage + 1))}
           disabled={currentPage === totalPages || totalPages === 0}
         >
           Next

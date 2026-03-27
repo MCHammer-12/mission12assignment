@@ -41,9 +41,12 @@ function App() {
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  function goToCart(currentPage, currentCategory) {
-    setLastPage(currentPage);
-    setLastCategory(currentCategory);
+  function onNavigationChange(page, category) {
+    setLastPage(page);
+    setLastCategory(category);
+  }
+
+  function goToCart() {
     setShowCart(true);
   }
 
@@ -57,7 +60,7 @@ function App() {
         <span className="navbar-brand">Online Bookstore</span>
         <button
           className="btn btn-outline-light ms-auto position-relative"
-          onClick={() => goToCart(1, '')}
+          onClick={goToCart}
         >
           Cart
           {cartItemCount > 0 && (
@@ -85,6 +88,7 @@ function App() {
           goToCart={goToCart}
           initialPage={lastPage}
           initialCategory={lastCategory}
+          onNavigationChange={onNavigationChange}
         />
       )}
     </div>
